@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="TRow extends Record<string, unknown>">
+<script setup lang="ts" generic="TRow extends object">
 import type { DataTableRowKey, PaginationProps } from 'naive-ui'
 import type { SortState } from 'naive-ui/es/data-table/src/interface'
 
@@ -97,7 +97,7 @@ async function setSorter(nextSorter: CrudTableSorter[]) {
 }
 
 function getRowKey(row: TRow) {
-  return row[props.rowKey] as DataTableRowKey
+  return (row as Record<string, unknown>)[props.rowKey] as DataTableRowKey
 }
 
 onMounted(() => {
