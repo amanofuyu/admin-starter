@@ -22,6 +22,7 @@ const formRef = ref<InstanceType<typeof SchemaForm> | null>(null)
 const searchItems = props.items.map(item => ({
   ...item,
   required: false,
+  span: item.span ?? 6,
 }))
 
 function handleSearch() {
@@ -45,8 +46,9 @@ function handleReset() {
       :items="searchItems"
       :cols="24"
       :label-width="72"
+      :show-feedback="false"
     />
-    <NSpace class="pt-0">
+    <NSpace class="shrink-0 pt-[26px]">
       <NButton data-test="search-button" type="primary" @click="handleSearch">
         搜索
       </NButton>

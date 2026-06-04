@@ -27,10 +27,12 @@ const props = withDefaults(defineProps<{
   cols?: number
   labelWidth?: number | string
   disabled?: boolean
+  showFeedback?: boolean
 }>(), {
   cols: 24,
   labelWidth: 96,
   disabled: false,
+  showFeedback: true,
 })
 
 const emit = defineEmits<{
@@ -137,6 +139,7 @@ defineExpose({
         :label="item.label"
         :path="item.path"
         :required="item.required"
+        :show-feedback="showFeedback"
       >
         <NInput
           v-if="item.type === 'input' || item.type === 'password'"

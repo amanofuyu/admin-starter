@@ -22,4 +22,23 @@ describe('SearchForm', () => {
     expect(wrapper.emitted('reset')?.[0]).toEqual([])
     expect(wrapper.emitted('search')?.[1]).toEqual([{}])
   })
+
+  it('默认将筛选项行内展示并关闭 feedback', () => {
+    const wrapper = mount(SearchForm, {
+      props: {
+        items: [
+          { type: 'input', path: 'name', label: '名称' },
+          { type: 'select', path: 'status', label: '状态', options: [] },
+        ],
+      },
+    })
+
+    const schemaForm = wrapper.findComponent({ name: 'SchemaForm' })
+
+    expect(schemaForm.props('items')).toEqual([
+      expect.objectContaining({ path: 'name', span: 6 }),
+      expect.objectContaining({ path: 'status', span: 6 }),
+    ])
+    expect(schemaForm.props('showFeedback')).toBe(false)
+  })
 })

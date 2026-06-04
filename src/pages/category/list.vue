@@ -117,25 +117,25 @@ function normalizeFormValue(value: SchemaFormValue): CategoryForm {
           通用 CRUD 示例，演示搜索、分页、新增、编辑、删除和状态切换。
         </p>
       </div>
-      <NButton type="primary" @click="openCreate">
+      <NButton data-test="category-create-button" type="primary" @click="openCreate">
         新增分类
       </NButton>
     </div>
 
     <NCard :bordered="false" content-class="space-y-4">
       <SearchForm :items="categorySearchSchema" @search="handleSearch" />
-      <DataTable ref="tableRef" :columns="columns" :request="getCategoryPage" />
+      <DataTable ref="tableRef" data-test="category-table" :columns="columns" :request="getCategoryPage" />
     </NCard>
 
     <NModal v-model:show="modalVisible" :mask-closable="false">
-      <NCard class="w-[520px]" :title="modalTitle" :bordered="false">
+      <NCard data-test="category-modal" class="w-[520px]" :title="modalTitle" :bordered="false">
         <SchemaForm ref="formRef" :value="formValue" :items="categoryEditSchema" />
         <template #footer>
           <NSpace justify="end">
             <NButton @click="modalVisible = false">
               取消
             </NButton>
-            <NButton type="primary" @click="handleSave">
+            <NButton data-test="category-save-button" type="primary" @click="handleSave">
               保存
             </NButton>
           </NSpace>
