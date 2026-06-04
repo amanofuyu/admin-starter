@@ -8,7 +8,7 @@ import { appMenuOptions } from '@/app/menu'
 import AppProviders from '@/app/providers/AppProviders.vue'
 
 const route = useRoute()
-const selectedMenuKey = computed(() => String(route.name ?? 'category'))
+const selectedMenuKey = computed(() => route.path.startsWith('/article') ? 'article' : String(route.name ?? 'category'))
 </script>
 
 <template>

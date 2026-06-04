@@ -46,3 +46,9 @@ Category 示例：
 
 - DTO：`sort_order`、`update_time`、`status: 0 | 1`
 - Model：`sortOrder`、`updatedAt`、`status: 'enabled' | 'disabled'`
+
+Article 示例：
+
+- DTO：`cover_url`、`seo_title`、`seo_description`、`content_html`、`i18n_copy`、`sort_order`、`update_time`、`status: 0 | 1`
+- Model：`coverUrl`、`seoTitle`、`seoDescription`、`contentHtml`、`i18nCopy`、`sortOrder`、`updatedAt`、`status: 'draft' | 'published'`
+- API：只暴露 `getArticlePage()`、`getArticleDetail()`、`saveArticle()`、`deleteArticle()`、`updateArticleStatus()`。

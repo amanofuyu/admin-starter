@@ -16,6 +16,22 @@ export const router = createRouter({
       },
     },
     {
+      path: '/article',
+      name: 'article',
+      component: () => import('@/pages/article/list.vue'),
+      meta: {
+        title: '文章管理',
+      },
+    },
+    {
+      path: '/article/:id',
+      name: 'article-detail',
+      component: () => import('@/pages/article/detail.vue'),
+      meta: {
+        title: '文章详情',
+      },
+    },
+    {
       path: '/:pathMatch(.*)*',
       redirect: '/category',
     },

@@ -17,6 +17,11 @@ export const appMenuItems: AppMenuItem[] = [
     label: '分类管理',
     path: '/category',
   },
+  {
+    key: 'article',
+    label: '文章管理',
+    path: '/article',
+  },
 ]
 
 export const appMenuOptions: MenuOption[] = appMenuItems.map(item => ({
