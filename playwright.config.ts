@@ -19,7 +19,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm build && pnpm preview --host 127.0.0.1 --port 4173',
+    command: 'export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm build && pnpm preview --host 127.0.0.1 --port 4173',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
     stdout: 'ignore',

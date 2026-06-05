@@ -2,12 +2,12 @@ import type { DataSource } from '@/shared/api/data-source'
 
 import { registerMocks } from '@/features/register-mocks'
 import { delay } from '@/shared/api/adapters/mock/delay'
-import { dispatchMockRoute } from '@/shared/api/adapters/mock/router'
+import { dispatchMockRoute, hasMockRoutes } from '@/shared/api/adapters/mock/router'
 
 let registered = false
 
 export function createMockDataSource(): DataSource {
-  if (!registered) {
+  if (!registered || !hasMockRoutes()) {
     registerMocks()
     registered = true
   }

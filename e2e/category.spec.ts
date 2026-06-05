@@ -2,16 +2,18 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 
+import { loginAsAdmin } from './helpers/auth'
+
 test.describe('分类管理 e2e', () => {
   test('根路径重定向到分类管理页', async ({ page }) => {
-    await page.goto('/')
+    await loginAsAdmin(page, '/')
 
     await expect(page).toHaveURL(/\/category$/)
     await expect(page.getByRole('heading', { name: '分类管理' })).toBeVisible()
   })
 
   test('分类页加载并展示主要操作区', async ({ page }) => {
-    await page.goto('/category')
+    await loginAsAdmin(page, '/category')
 
     await expect(page.getByRole('heading', { name: '分类管理' })).toBeVisible()
     await expect(page.getByPlaceholder('请输入名称')).toBeVisible()
@@ -21,7 +23,7 @@ test.describe('分类管理 e2e', () => {
   })
 
   test('可以搜索和重置分类列表', async ({ page }) => {
-    await page.goto('/category')
+    await loginAsAdmin(page, '/category')
 
     await page.getByPlaceholder('请输入名称').fill('默认')
     await page.getByTestId('search-button').click()
@@ -36,7 +38,7 @@ test.describe('分类管理 e2e', () => {
   })
 
   test('可以新增、编辑、切换状态和删除分类', async ({ page }) => {
-    await page.goto('/category')
+    await loginAsAdmin(page, '/category')
 
     await page.getByTestId('category-create-button').click()
     await fillCategoryForm(page, {

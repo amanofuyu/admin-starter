@@ -2,9 +2,11 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 
+import { loginAsAdmin } from './helpers/auth'
+
 test.describe('文章管理 e2e', () => {
   test('文章页加载并展示内容运营列表', async ({ page }) => {
-    await page.goto('/article')
+    await loginAsAdmin(page, '/article')
 
     await expect(page.getByRole('heading', { name: '文章管理' })).toBeVisible()
     await expect(page.getByPlaceholder('请输入关键词')).toBeVisible()
@@ -14,7 +16,7 @@ test.describe('文章管理 e2e', () => {
   })
 
   test('可以搜索和重置文章列表', async ({ page }) => {
-    await page.goto('/article')
+    await loginAsAdmin(page, '/article')
 
     await page.getByPlaceholder('请输入关键词').fill('草稿')
     await page.getByTestId('search-button').click()
@@ -29,7 +31,7 @@ test.describe('文章管理 e2e', () => {
   })
 
   test('可以新增、编辑、发布下线和删除文章', async ({ page }) => {
-    await page.goto('/article')
+    await loginAsAdmin(page, '/article')
 
     await page.getByTestId('article-create-button').click()
     await fillArticleDrawer(page, {
@@ -65,7 +67,7 @@ test.describe('文章管理 e2e', () => {
   })
 
   test('可以从列表进入详情，并处理不存在的详情', async ({ page }) => {
-    await page.goto('/article')
+    await loginAsAdmin(page, '/article')
     await articleRow(page, '内容运营文章').getByRole('button', { name: '详情' }).click()
 
     await expect(page).toHaveURL(/\/article\/1$/)

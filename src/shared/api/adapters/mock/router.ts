@@ -21,6 +21,10 @@ export async function dispatchMockRoute<TResponse, TPayload = unknown>(
   return handler(payload) as Promise<TResponse>
 }
 
+export function hasMockRoutes() {
+  return routes.size > 0
+}
+
 export function clearMockRoutes() {
   routes.clear()
 }

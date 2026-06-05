@@ -1,19 +1,30 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RouterView, useRoute } from 'vue-router'
-import { NLayout, NLayoutContent, NLayoutHeader, NLayoutSider, NMenu } from 'naive-ui'
+import { RouterView, useRoute, useRouter } from 'vue-router'
+import { NButton, NLayout, NLayoutContent, NLayoutHeader, NLayoutSider, NMenu, NSpace } from 'naive-ui'
 
 import { brandingConfig } from '@/app/config/branding'
 import { appMenuOptions } from '@/app/menu'
 import AppProviders from '@/app/providers/AppProviders.vue'
+import { useAuthStore } from '@/features/auth/store'
 
 const route = useRoute()
+const router = useRouter()
+const authStore = useAuthStore()
 const selectedMenuKey = computed(() => route.path.startsWith('/article') ? 'article' : String(route.name ?? 'category'))
+const isPublicLayout = computed(() => route.matched.some(record => record.meta.public === true))
+
+async function handleLogout() {
+  await authStore.logout()
+  await router.replace('/login')
+}
 </script>
 
 <template>
   <AppProviders>
-    <NLayout class="min-h-screen" has-sider>
+    <RouterView v-if="isPublicLayout" />
+
+    <NLayout v-else class="min-h-screen" has-sider>
       <NLayoutSider
         bordered
         :width="220"
@@ -49,6 +60,12 @@ const selectedMenuKey = computed(() => route.path.startsWith('/article') ? 'arti
           <div class="text-sm text-slate-500">
             通用 CRUD 后台基座
           </div>
+          <NSpace align="center">
+            <span class="text-sm text-slate-600">{{ authStore.user?.displayName ?? authStore.user?.username }}</span>
+            <NButton size="small" data-test="logout-button" @click="handleLogout">
+              退出
+            </NButton>
+          </NSpace>
         </NLayoutHeader>
         <NLayoutContent class="min-h-[calc(100vh-64px)] bg-slate-50 p-6">
           <RouterView />

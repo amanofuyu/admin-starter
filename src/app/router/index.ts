@@ -1,11 +1,23 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { readAuthSession } from '@/shared/auth/session-storage'
+import { resolveAuthGuardRedirect } from './guard'
+
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
       path: '/',
       redirect: '/category',
+    },
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('@/pages/login/index.vue'),
+      meta: {
+        public: true,
+        title: '登录',
+      },
     },
     {
       path: '/category',
@@ -36,4 +48,8 @@ export const router = createRouter({
       redirect: '/category',
     },
   ],
+})
+
+router.beforeEach((to) => {
+  return resolveAuthGuardRedirect(to, Boolean(readAuthSession()))
 })
