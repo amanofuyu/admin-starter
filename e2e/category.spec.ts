@@ -37,6 +37,44 @@ test.describe('分类管理 e2e', () => {
     await expect(categoryRow(page, '系统分类')).toBeVisible()
   })
 
+  test('分类编辑弹窗限制宽度并展示校验错误', async ({ page }) => {
+    const pageErrors: Error[] = []
+    page.on('pageerror', error => pageErrors.push(error))
+
+    await loginAsAdmin(page, '/category')
+    await categoryRow(page, '默认分类').getByRole('button', { name: '编辑' }).click()
+
+    const modal = page.getByTestId('category-modal')
+    await expect(modal).toBeVisible()
+    await waitForModalTransition()
+
+    const modalBox = await modal.boundingBox()
+    expect(modalBox?.width).toBeLessThanOrEqual(552)
+    expect(modalBox?.width).toBeGreaterThan(480)
+
+    await modal.getByPlaceholder('请输入名称').fill('')
+    await page.getByTestId('category-save-button').click()
+
+    await expect(page.getByText('名称不能为空')).toBeVisible()
+    await expect(modal).toBeVisible()
+    await page.waitForTimeout(300)
+    expect(pageErrors).toEqual([])
+  })
+
+  test('分类新增弹窗在移动端保留安全边距', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await loginAsAdmin(page, '/category')
+    await page.getByTestId('category-create-button').click()
+
+    const modal = page.getByTestId('category-modal')
+    await expect(modal).toBeVisible()
+    await waitForModalTransition()
+
+    const modalBox = await modal.boundingBox()
+    expect(modalBox?.width).toBeLessThanOrEqual(358)
+    expect(modalBox?.x).toBeGreaterThanOrEqual(16)
+  })
+
   test('可以新增、编辑、切换状态和删除分类', async ({ page }) => {
     await loginAsAdmin(page, '/category')
 
@@ -84,4 +122,8 @@ async function fillCategoryForm(
   await modal.getByPlaceholder('请输入名称').fill(value.name)
   await modal.getByPlaceholder('请输入排序').fill(value.sortOrder)
   await modal.getByText(value.status, { exact: true }).click()
+}
+
+async function waitForModalTransition() {
+  await new Promise(resolve => setTimeout(resolve, 450))
 }

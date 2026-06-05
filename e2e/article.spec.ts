@@ -30,6 +30,25 @@ test.describe('文章管理 e2e', () => {
     await expect(articleRow(page, '草稿文章')).toBeVisible()
   })
 
+  test('文章编辑抽屉展示校验错误且不产生页面错误', async ({ page }) => {
+    const pageErrors: Error[] = []
+    page.on('pageerror', error => pageErrors.push(error))
+
+    await loginAsAdmin(page, '/article')
+    await page.getByTestId('article-create-button').click()
+
+    const drawer = page.getByTestId('article-drawer')
+    await expect(drawer).toBeVisible()
+
+    await drawer.getByPlaceholder('请输入标题').fill('')
+    await page.getByTestId('article-save-button').click()
+
+    await expect(page.getByText('标题不能为空')).toBeVisible()
+    await expect(drawer).toBeVisible()
+    await page.waitForTimeout(300)
+    expect(pageErrors).toEqual([])
+  })
+
   test('可以新增、编辑、发布下线和删除文章', async ({ page }) => {
     await loginAsAdmin(page, '/article')
 

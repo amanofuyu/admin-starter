@@ -23,6 +23,7 @@ const formRef = ref<InstanceType<typeof SchemaForm> | null>(null)
 const modalVisible = ref(false)
 const editingCategory = ref<Category | null>(null)
 const formValue = ref<SchemaFormValue>(createDefaultForm())
+const saving = ref(false)
 
 const modalTitle = computed(() => editingCategory.value ? '编辑分类' : '新增分类')
 
@@ -62,15 +63,35 @@ async function handleSearch(filter: SchemaFormValue) {
 }
 
 async function handleSave() {
-  const value = await formRef.value?.validate()
-
-  if (!value)
+  if (saving.value)
     return
 
-  await saveCategory(normalizeFormValue(value))
+  saving.value = true
+
+  try {
+    const value = await formRef.value?.validate()
+
+    if (!value)
+      return
+
+    await saveCategory(normalizeFormValue(value))
+    modalVisible.value = false
+    message.success('保存成功')
+    await tableRef.value?.reload()
+  }
+  catch (error) {
+    message.error(getErrorMessage(error, '保存失败，请稍后重试'))
+  }
+  finally {
+    saving.value = false
+  }
+}
+
+function handleCancel() {
+  if (saving.value)
+    return
+
   modalVisible.value = false
-  message.success('保存成功')
-  await tableRef.value?.reload()
 }
 
 function confirmRemove(row: Category) {
@@ -104,6 +125,20 @@ function normalizeFormValue(value: SchemaFormValue): CategoryForm {
     status: value.status === 'disabled' ? 'disabled' : 'enabled',
   }
 }
+
+function getErrorMessage(error: unknown, fallback: string) {
+  if (Array.isArray(error)) {
+    const first = error.find(item => typeof item === 'object' && item !== null && 'message' in item) as { message?: unknown } | undefined
+
+    if (typeof first?.message === 'string' && first.message)
+      return first.message
+  }
+
+  if (error instanceof Error && error.message)
+    return error.message
+
+  return fallback
+}
 </script>
 
 <template>
@@ -127,15 +162,20 @@ function normalizeFormValue(value: SchemaFormValue): CategoryForm {
       <DataTable ref="tableRef" data-test="category-table" :columns="columns" :request="getCategoryPage" />
     </NCard>
 
-    <NModal v-model:show="modalVisible" :mask-closable="false">
-      <NCard data-test="category-modal" class="w-[520px]" :title="modalTitle" :bordered="false">
+    <NModal v-model:show="modalVisible" :mask-closable="false" :close-on-esc="!saving">
+      <NCard
+        data-test="category-modal"
+        style="width: min(520px, calc(100vw - 32px));"
+        :title="modalTitle"
+        :bordered="false"
+      >
         <SchemaForm ref="formRef" :value="formValue" :items="categoryEditSchema" />
         <template #footer>
           <NSpace justify="end">
-            <NButton @click="modalVisible = false">
+            <NButton :disabled="saving" @click="handleCancel">
               取消
             </NButton>
-            <NButton data-test="category-save-button" type="primary" @click="handleSave">
+            <NButton data-test="category-save-button" type="primary" :loading="saving" @click="handleSave">
               保存
             </NButton>
           </NSpace>

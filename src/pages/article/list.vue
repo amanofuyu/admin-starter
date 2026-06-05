@@ -26,6 +26,7 @@ const formRef = ref<InstanceType<typeof SchemaForm> | null>(null)
 const drawerVisible = ref(false)
 const editingArticle = ref<Article | null>(null)
 const formValue = ref<SchemaFormValue>(createDefaultForm())
+const saving = ref(false)
 
 const drawerTitle = computed(() => editingArticle.value ? '编辑文章' : '新增文章')
 
@@ -91,15 +92,35 @@ async function handleSearch(filter: SchemaFormValue) {
 }
 
 async function handleSave() {
-  const value = await formRef.value?.validate()
-
-  if (!value)
+  if (saving.value)
     return
 
-  await saveArticle(normalizeFormValue(value))
+  saving.value = true
+
+  try {
+    const value = await formRef.value?.validate()
+
+    if (!value)
+      return
+
+    await saveArticle(normalizeFormValue(value))
+    drawerVisible.value = false
+    message.success('保存成功')
+    await tableRef.value?.reload()
+  }
+  catch (error) {
+    message.error(getErrorMessage(error, '保存失败，请稍后重试'))
+  }
+  finally {
+    saving.value = false
+  }
+}
+
+function handleCancel() {
+  if (saving.value)
+    return
+
   drawerVisible.value = false
-  message.success('保存成功')
-  await tableRef.value?.reload()
 }
 
 function confirmRemove(row: Article) {
@@ -142,6 +163,20 @@ function normalizeFormValue(value: SchemaFormValue): ArticleForm {
     status: value.status === 'published' ? 'published' : 'draft',
   }
 }
+
+function getErrorMessage(error: unknown, fallback: string) {
+  if (Array.isArray(error)) {
+    const first = error.find(item => typeof item === 'object' && item !== null && 'message' in item) as { message?: unknown } | undefined
+
+    if (typeof first?.message === 'string' && first.message)
+      return first.message
+  }
+
+  if (error instanceof Error && error.message)
+    return error.message
+
+  return fallback
+}
 </script>
 
 <template>
@@ -165,17 +200,17 @@ function normalizeFormValue(value: SchemaFormValue): ArticleForm {
       <DataTable ref="tableRef" data-test="article-table" :columns="columns" :request="getArticlePage" :scroll-x="1100" />
     </NCard>
 
-    <NDrawer v-model:show="drawerVisible" :width="760" :mask-closable="false">
-      <NDrawerContent :title="drawerTitle" closable>
+    <NDrawer v-model:show="drawerVisible" :width="760" :mask-closable="false" :close-on-esc="!saving">
+      <NDrawerContent :title="drawerTitle" :closable="!saving">
         <div data-test="article-drawer">
           <SchemaForm ref="formRef" :value="formValue" :items="articleEditSchema" :label-width="96" />
         </div>
         <template #footer>
           <NSpace justify="end">
-            <NButton @click="drawerVisible = false">
+            <NButton :disabled="saving" @click="handleCancel">
               取消
             </NButton>
-            <NButton data-test="article-save-button" type="primary" @click="handleSave">
+            <NButton data-test="article-save-button" type="primary" :loading="saving" @click="handleSave">
               保存
             </NButton>
           </NSpace>
