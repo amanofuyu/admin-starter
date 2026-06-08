@@ -76,7 +76,12 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run verify
 - `src/pages` 不直接 import `dto.ts`、`mock.ts`、`DataSource` 或数据源实现。
 - `src/pages` 不散写业务请求 URL。
 - `src/features/**/api.ts` 只通过 `DataSource.post()` 发起业务请求。
+- `src/features/**/api.ts` 必须使用 `unwrapApiResult()` 解包 `ApiResult`。
+- `src/features/**/api.ts` 不直接读取 `result.data`。
+- `src/features/**/api.ts` 返回类型不暴露 DTO。
 - `src/features/**/mock.ts` 返回 DTO 形状数据，并在 `src/features/register-mocks.ts` 注册。
+- `src/shared/**` 不依赖 `src/features/**` 或 `src/pages/**`。
+- `src/features/<module>/**` 不依赖其他 feature 模块。
 - 不新增 GET、PUT、PATCH、DELETE 风格业务数据源方法。
 - 不新增角色、菜单权限、按钮权限或细粒度路由权限相关字段和裁剪逻辑。
 - `package.json` 不出现 `"latest"` 版本。
