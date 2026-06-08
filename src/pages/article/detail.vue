@@ -9,12 +9,14 @@ import type { Article } from '@/features/article/model'
 
 import { getArticleDetail } from '@/features/article/api'
 import { getArticleStatusText } from '@/features/article/actions'
+import { sanitizeRichTextHtml } from '@/shared/utils/rich-text'
 import DescriptionTable from '@/shared/ui/description-table/DescriptionTable.vue'
 
 const route = useRoute()
 const loading = ref(false)
 const error = ref('')
 const article = ref<Article | null>(null)
+const sanitizedContentHtml = computed(() => article.value ? sanitizeRichTextHtml(article.value.contentHtml) : '')
 
 const descriptionItems = computed<DescriptionTableItem[]>(() => {
   if (!article.value)
@@ -88,7 +90,7 @@ async function loadDetail() {
         <DescriptionTable :items="descriptionItems" />
 
         <NCard title="正文" :bordered="false">
-          <article class="prose max-w-none" v-html="article.contentHtml" />
+          <article class="prose max-w-none" v-html="sanitizedContentHtml" />
         </NCard>
 
         <NCard title="多语言文案" :bordered="false">

@@ -14,6 +14,7 @@ import { getNextArticleStatus } from '@/features/article/actions'
 import { createArticleColumns } from '@/features/article/columns'
 import { articleEditSchema } from '@/features/article/edit.schema'
 import { articleSearchSchema } from '@/features/article/search.schema'
+import { getErrorMessage } from '@/shared/utils/error'
 import DataTable from '@/shared/ui/data-table/DataTable.vue'
 import SchemaForm from '@/shared/ui/schema-form/SchemaForm.vue'
 import SearchForm from '@/shared/ui/search-form/SearchForm.vue'
@@ -162,20 +163,6 @@ function normalizeFormValue(value: SchemaFormValue): ArticleForm {
     sortOrder: Number(value.sortOrder ?? 0),
     status: value.status === 'published' ? 'published' : 'draft',
   }
-}
-
-function getErrorMessage(error: unknown, fallback: string) {
-  if (Array.isArray(error)) {
-    const first = error.find(item => typeof item === 'object' && item !== null && 'message' in item) as { message?: unknown } | undefined
-
-    if (typeof first?.message === 'string' && first.message)
-      return first.message
-  }
-
-  if (error instanceof Error && error.message)
-    return error.message
-
-  return fallback
 }
 </script>
 

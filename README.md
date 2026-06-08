@@ -33,7 +33,7 @@ AI 开始任务前先读 `AGENTS.md` 和 `docs/ai/index.md`。`docs/ai` 下的�
 - `quality-gates.md`：测试选择规则、必跑命令和建议补齐的自动架构检查。
 - `task-templates.md`：新增模块、字段变更、调试、依赖调整和发布前检查模板。
 
-项目规则不要只依赖自然语言记忆。能自动检查的规则后续应进入 lint、测试或 `check:architecture` 脚本。
+项目规则不要只依赖自然语言记忆。能自动检查的规则已进入 lint、测试或 `check:architecture` 脚本。
 
 涉及长期架构取舍时，按 `docs/adr/README.md` 新增 ADR。普通页面字段调整、单模块 CRUD 和明确 bug 修复不需要 ADR。
 
@@ -74,6 +74,15 @@ admin / admin123
 
 新增普通 CRUD 模块时参考 `src/features/category` 和 `src/pages/category/list.vue`。新增内容运营模块时参考 `src/features/article`、`src/pages/article/list.vue` 和 `src/pages/article/detail.vue`。
 
+也可以使用模块骨架生成器创建标准文件：
+
+```bash
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run gen:module -- --name product-category --type crud --route /product-category --menu-title 商品分类
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run gen:module -- --name article-topic --type content --route /article-topic --menu-title 专题 --detail
+```
+
+生成器只创建 feature、页面和基础测试骨架，不自动修改路由、菜单或 mock 注册入口；命令输出会提示需要手工注册的位置。
+
 ## 命令
 
 在 WSL/nvm 环境中运行任何 Node 相关命令前，先显式加载 nvm：
@@ -89,8 +98,11 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm install
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run dev
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run lint
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run test
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run test:scripts
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run build
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run test:e2e
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run check:architecture
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run verify
 ```
 
 不要使用 `npm install`、`npm run` 或 `npx` 执行项目任务。
@@ -114,6 +126,13 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run lint
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run test
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run build
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run test:e2e
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run check:architecture
+```
+
+完整验收可直接运行：
+
+```bash
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run verify
 ```
 
 人工验收：

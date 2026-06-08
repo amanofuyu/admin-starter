@@ -228,7 +228,7 @@ mock 不是静态假数据，而是可变内存数据源，至少支持：
 - 模拟延迟
 - 可选错误模拟
 
-当前版本不默认做 localStorage 持久化，避免增加模板噪声。
+当前版本已对登录会话做 localStorage 持久化，key 为 `admin-starter.auth-session`；业务 mock 数据仍保持内存态，不做默认持久化。
 
 ## 8. 防腐层规则
 

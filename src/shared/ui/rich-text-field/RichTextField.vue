@@ -89,10 +89,8 @@ const editorConfig = computed(() => ({
   htmlSupport: {
     allow: [
       {
-        name: /.*/,
-        attributes: /.*/,
-        classes: /.*/,
-        styles: /.*/,
+        name: /^(p|h1|h2|h3|h4|h5|h6|strong|b|em|i|u|s|blockquote|ul|ol|li|a|br|table|thead|tbody|tfoot|tr|th|td|img|figure|figcaption|pre|code)$/,
+        attributes: ['href', 'title', 'src', 'alt', 'colspan', 'rowspan'],
       },
     ],
   },

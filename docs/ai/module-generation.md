@@ -57,16 +57,24 @@ v0.3 已内置登录、token 持久化、HTTP token 注入和路由守卫。新�
 
 认证只判断是否登录，不包含角色、菜单权限、按钮权限或字段权限。不要在业务模块中新增权限字段，也不要根据用户角色动态裁剪菜单或按钮。
 
-## 推荐生成器
+## 模块骨架生成器
 
-后续建议增加 `pnpm run gen:module`，生成固定骨架而不是业务逻辑。生成器只负责创建文件和基础测试占位，不负责猜测复杂字段含义。
+可以使用 `pnpm run gen:module` 生成固定骨架而不是业务逻辑。生成器只负责创建文件和基础测试占位，不负责猜测复杂字段含义，也不会自动修改路由、菜单或 mock 注册入口。
 
-建议输入：
+命令示例：
 
-- 模块名。
-- 模块类型：普通 CRUD 或内容运营。
-- 路由路径。
-- 菜单标题。
+```bash
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run gen:module -- --name product-category --type crud --route /product-category --menu-title 商品分类
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run gen:module -- --name article-topic --type content --route /article-topic --menu-title 专题 --detail
+```
+
+参数：
+
+- `--name`：模块目录名，支持 kebab-case 或 camelCase 输入。
+- `--type`：模块类型，只能是 `crud` 或 `content`。
+- `--route`：路由路径，必须以 `/` 开头。
+- `--menu-title`：菜单标题。
+- `--detail`：仅内容运营模块可选，传入后生成详情页骨架和详情路由提示。
 
 建议输出：
 

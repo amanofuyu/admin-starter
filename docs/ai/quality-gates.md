@@ -16,12 +16,19 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh"
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run lint
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run test
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run build
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run check:architecture
 ```
 
 涉及登录、路由、列表、表单、详情页或主要用户流程时，额外运行：
 
 ```bash
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run test:e2e
+```
+
+完整验收可以运行：
+
+```bash
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run verify
 ```
 
 ## 测试选择规则
@@ -43,22 +50,26 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run test:e2e
 - 已被替代或废弃的 ADR 不删除，只更新状态并指向后续 ADR。
 - 不需要 ADR 时，最终回复可简单说明“本次为局部文档/页面/测试调整，不涉及长期架构决策”。
 
-## 建议新增脚本
+## 已有脚本
 
-建议后续在 `package.json` 增加：
+`package.json` 已提供：
 
 ```json
 {
   "scripts": {
-    "verify": "pnpm run lint && pnpm run test && pnpm run build && pnpm run test:e2e",
-    "check:architecture": "tsx scripts/check-architecture.ts"
+    "test": "pnpm run test:unit && pnpm run test:scripts",
+    "test:unit": "vitest run",
+    "test:scripts": "node --test scripts/*.test.mjs",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "gen:module": "node scripts/gen-module.mjs",
+    "verify": "pnpm run lint && pnpm run test && pnpm run build && pnpm run test:e2e && pnpm run check:architecture"
   }
 }
 ```
 
-新增依赖前必须先联网查询最新稳定版本。若不想引入 `tsx`，也可以用原生 Node.js 编写 ESM 脚本。
+脚本使用原生 Node.js ESM，不需要新增依赖。后续如果改用第三方依赖，必须先联网查询最新稳定版本。
 
-## 建议自动检查项
+## 自动检查项
 
 `check:architecture` 应检查：
 
@@ -70,6 +81,37 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run test:e2e
 - 不新增角色、菜单权限、按钮权限或细粒度路由权限相关字段和裁剪逻辑。
 - `package.json` 不出现 `"latest"` 版本。
 - 影响架构边界、依赖或契约的变更是否同步更新 `docs/adr`。
+
+## 最终自检
+
+最终回复前必须确认：
+
+- 是否先理解了相关项目结构、调用方、测试和文档。
+- 是否说明了关键假设，尤其是用户未明确但实现必须选择的规则。
+- 是否保护了不变量、唯一性规则和状态流转。
+- 是否覆盖了正常路径、边界条件、错误路径和当前项目实际存在的登录态边界。
+- 是否避免了无关重构、无关格式化和元数据噪音。
+- 是否没有擅自引入依赖、环境变量、接口字段或配置。
+- 是否没有违反页面、feature、shared 和 app 的分层边界。
+- 是否运行了相关验证命令，或说明了无法运行的原因。
+- 是否明确了剩余风险、未验证范围和建议后续动作。
+
+## 不接受的行为
+
+以下行为应中止并要求重做：
+
+- 没读相关代码或文档就直接大改。
+- 只实现正常路径，不处理空数据、错误、禁用、提交中或边界条件。
+- 自动发明不存在的 API、DTO 字段、配置、环境变量或依赖。
+- 页面直接 import DTO、mock、`DataSource`、数据源 adapter 或散写请求 URL。
+- 业务 API 绕过 `DataSource.post()`，或新增 GET、PUT、PATCH、DELETE 风格业务数据源方法。
+- mock 返回非 DTO 形状数据，导致页面偶然依赖后端字段。
+- 为了通过测试而删除测试、放宽关键断言或只验证内部实现细节。
+- 静默吞掉错误，导致失败路径不可见。
+- 擅自引入生产依赖、替换架构或改变长期边界但没有 ADR。
+- 擅自新增角色、菜单权限、按钮权限或细粒度路由权限。
+- 忽略登录态、唯一性、状态流转、失败模式和敏感信息保护。
+- 最终只说“完成了”，但没有验证命令、结果和剩余风险。
 
 ## 完成标准
 
