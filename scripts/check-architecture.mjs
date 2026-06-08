@@ -29,6 +29,7 @@ export async function checkArchitecture(options = {}) {
 
   await checkPages(rootDir, files, violations)
   await checkFeatureApis(rootDir, files, violations)
+  await checkLayerDependencies(rootDir, files, violations)
   await checkMockRegistration(rootDir, files, violations)
   await checkDataSource(rootDir, files, violations)
   await checkPermissionKeywords(rootDir, files, violations)
@@ -91,6 +92,41 @@ async function checkFeatureApis(rootDir, files, violations) {
 
     if (FORBIDDEN_API_PATTERN.test(content))
       addViolation(violations, filePath, '业务 API 只能通过 DataSource.post() 发起请求。')
+
+    if ((/\bApiResult\b/.test(content) || /\bdataSource\.post\s*</.test(content)) && !/\bunwrapApiResult(?:\s*<[^>]+>)?\s*\(/.test(content))
+      addViolation(violations, filePath, '业务 API 必须使用 unwrapApiResult() 解包 ApiResult。')
+
+    if (/\bresult\.data\b/.test(content))
+      addViolation(violations, filePath, '业务 API 不得直接读取 ApiResult.data。')
+
+    if (/:\s*Promise<[^;\n{=]*\b\w*Dto\b[^;\n{=]*>/.test(content))
+      addViolation(violations, filePath, '业务 API 返回类型不得暴露 DTO。')
+  }
+}
+
+async function checkLayerDependencies(rootDir, files, violations) {
+  const sourceFiles = files.filter(filePath => filePath.startsWith('src/') && SOURCE_EXTENSIONS.has(path.extname(filePath)))
+
+  for (const filePath of sourceFiles) {
+    const content = await readProjectFile(rootDir, filePath)
+
+    if (filePath.startsWith('src/shared/')) {
+      if (hasImportFrom(content, '@/features/'))
+        addViolation(violations, filePath, 'shared 不得依赖 features。')
+
+      if (hasImportFrom(content, '@/pages/'))
+        addViolation(violations, filePath, 'shared 不得依赖 pages。')
+    }
+
+    const featureModule = filePath.match(/^src\/features\/([^/]+)\//)?.[1]
+
+    if (!featureModule)
+      continue
+
+    for (const importedModule of findFeatureImports(content)) {
+      if (importedModule !== featureModule)
+        addViolation(violations, filePath, 'feature 模块不得依赖其他 feature 模块。')
+    }
   }
 }
 
@@ -155,6 +191,30 @@ async function checkPackageJson(rootDir, violations) {
 
 function addViolation(violations, filePath, message) {
   violations.push({ filePath, message })
+}
+
+function hasImportFrom(content, prefix) {
+  return parseImportSpecifiers(content).some(specifier => specifier.startsWith(prefix))
+}
+
+function findFeatureImports(content) {
+  const modules = new Set()
+
+  for (const specifier of parseImportSpecifiers(content)) {
+    const aliasMatch = specifier.match(/^@\/features\/([^/]+)\//)
+    const relativeMatch = specifier.match(/^\.\.\/([^/]+)\//)
+    const moduleName = aliasMatch?.[1] ?? relativeMatch?.[1]
+
+    if (moduleName)
+      modules.add(moduleName)
+  }
+
+  return modules
+}
+
+function parseImportSpecifiers(content) {
+  return [...content.matchAll(/\bimport(?:\s+type)?(?:[\s\S]*?)\s+from\s+['"]([^'"]+)['"]/g)]
+    .map(match => match[1])
 }
 
 async function readProjectFile(rootDir, filePath) {

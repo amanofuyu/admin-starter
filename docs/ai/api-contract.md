@@ -37,6 +37,40 @@ export interface ApiResult<T> {
 }
 ```
 
+## 错误契约
+
+真实后端接入时，HTTP 成功不等于业务成功。业务 API 必须先调用 `unwrapApiResult()` 解包 `ApiResult<T>`：
+
+```ts
+const result = await dataSource.post<ApiResult<CategoryDto>, SaveCategoryDtoPayload>('/category/save', payload)
+const data = unwrapApiResult<CategoryDto>(result)
+```
+
+错误分为三类：
+
+- 传输错误：网络失败、超时、CORS、HTTP 5xx 或 Axios 抛出的错误，由数据源 adapter 原样向上抛出。
+- 业务错误：HTTP 200 但 `code !== 0`，由 `unwrapApiResult()` 抛出 `ApiBusinessError`，保留后端 `code` 和 `message`。
+- 契约错误：响应不是 `{ code, message, data }` 形状，由 `unwrapApiResult()` 抛出 `ApiContractError`。
+
+当前约定：
+
+- `code === 0` 表示业务成功。
+- `code !== 0` 一律表示业务失败，不允许页面或 feature API 当成成功路径继续处理。
+- `message` 默认可以展示给后台用户，页面可继续通过 `getErrorMessage()` 取展示文案。
+- 本项目只校验 `ApiResult` 外层结构，不对每个 DTO 字段做运行时 schema 校验。
+
+业务 API 禁止直接读取 `result.data`。如果需要分页或 mapper 转换，先解包再转换：
+
+```ts
+const result = await dataSource.post<ApiResult<PageResult<CategoryDto>>, PageParams<CategoryFilter>>('/category/page', params)
+const data = unwrapApiResult<PageResult<CategoryDto>>(result)
+
+return {
+  list: data.list.map(mapCategoryDtoToModel),
+  total: data.total,
+}
+```
+
 ## DTO、Model 和 Mapper
 
 - DTO 表示接口或 mock 返回结构，字段名可以保留后端风格。
@@ -64,8 +98,20 @@ Article 示例：
 - 函数名面向页面语义，例如 `getArticlePage()`、`saveArticle()`。
 - 内部 URL 只在 feature API 中出现，不散落到页面。
 - 请求 payload 使用页面所需参数，再在 API 或 mapper 中转换为后端需要的形状。
-- 响应先解包 `ApiResult<T>`，再通过 mapper 转成 Model。
+- 响应必须先通过 `unwrapApiResult<T>()` 解包 `ApiResult<T>`，再通过 mapper 转成 Model。
 - 不新增 GET、PUT、PATCH、DELETE 风格业务函数。
+- 返回类型不得暴露 DTO，例如不得返回 `Promise<CategoryDto>` 或 `Promise<PageResult<CategoryDto>>`。
+
+## 接口适配策略
+
+真实后端协议差异只允许在 feature 层吸收：
+
+- `shared/api` 只处理通用数据源、HTTP adapter、token 注入、`ApiResult` 解包和通用错误类型。
+- `features/*/api.ts` 负责 URL、请求 payload、响应解包和分页结构适配。
+- `features/*/mapper.ts` 负责 DTO 与 Model 的字段名、状态值和兼容逻辑转换。
+- `pages` 只接收 Model、表单值和页面语义函数，不读取 DTO、URL、`ApiResult` 或数据源。
+
+如果后端分页字段不是 `list/total`，也不要改页面或 `DataTable` 适配后端，应在 feature API 内转换成项目统一的 `PageResult<Model>`。
 
 ## Mock 规则
 

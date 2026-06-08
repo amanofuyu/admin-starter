@@ -4,21 +4,23 @@ import type { ArticleDetailPayload, ArticleDto, DeleteArticlePayload, UpdateArti
 import type { Article, ArticleFilter, ArticleForm } from './model'
 
 import { dataSource } from '@/shared/api/request'
+import { unwrapApiResult } from '@/shared/api/contract'
 import { mapArticleDtoToModel, mapArticleFormToSavePayload, mapArticleStatusToDto } from './mapper'
 
 export async function getArticlePage(params: PageParams<ArticleFilter>): Promise<PageResult<Article>> {
   const result = await dataSource.post<ApiResult<PageResult<ArticleDto>>, PageParams<ArticleFilter>>('/article/page', params)
+  const data = unwrapApiResult<PageResult<ArticleDto>>(result)
 
   return {
-    list: result.data.list.map(mapArticleDtoToModel),
-    total: result.data.total,
+    list: data.list.map(mapArticleDtoToModel),
+    total: data.total,
   }
 }
 
 export async function getArticleDetail(payload: ArticleDetailPayload): Promise<Article> {
   const result = await dataSource.post<ApiResult<ArticleDto>, ArticleDetailPayload>('/article/detail', payload)
 
-  return mapArticleDtoToModel(result.data)
+  return mapArticleDtoToModel(unwrapApiResult<ArticleDto>(result))
 }
 
 export async function saveArticle(form: ArticleForm): Promise<Article> {
@@ -27,13 +29,13 @@ export async function saveArticle(form: ArticleForm): Promise<Article> {
     mapArticleFormToSavePayload(form),
   )
 
-  return mapArticleDtoToModel(result.data)
+  return mapArticleDtoToModel(unwrapApiResult<ArticleDto>(result))
 }
 
 export async function deleteArticle(payload: DeleteArticlePayload): Promise<boolean> {
   const result = await dataSource.post<ApiResult<boolean>, DeleteArticlePayload>('/article/delete', payload)
 
-  return result.data
+  return unwrapApiResult<boolean>(result)
 }
 
 export async function updateArticleStatus(payload: { id: number, status: Article['status'] }): Promise<Article> {
@@ -42,5 +44,5 @@ export async function updateArticleStatus(payload: { id: number, status: Article
     status: mapArticleStatusToDto(payload.status),
   })
 
-  return mapArticleDtoToModel(result.data)
+  return mapArticleDtoToModel(unwrapApiResult<ArticleDto>(result))
 }

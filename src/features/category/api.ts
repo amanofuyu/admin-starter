@@ -4,14 +4,16 @@ import type { CategoryDto, DeleteCategoryPayload, UpdateCategoryStatusPayload } 
 import type { Category, CategoryFilter, CategoryForm } from './model'
 
 import { dataSource } from '@/shared/api/request'
+import { unwrapApiResult } from '@/shared/api/contract'
 import { mapCategoryDtoToModel, mapCategoryFormToSavePayload, mapModelStatusToDto } from './mapper'
 
 export async function getCategoryPage(params: PageParams<CategoryFilter>): Promise<PageResult<Category>> {
   const result = await dataSource.post<ApiResult<PageResult<CategoryDto>>, PageParams<CategoryFilter>>('/category/page', params)
+  const data = unwrapApiResult<PageResult<CategoryDto>>(result)
 
   return {
-    list: result.data.list.map(mapCategoryDtoToModel),
-    total: result.data.total,
+    list: data.list.map(mapCategoryDtoToModel),
+    total: data.total,
   }
 }
 
@@ -21,13 +23,13 @@ export async function saveCategory(form: CategoryForm): Promise<Category> {
     mapCategoryFormToSavePayload(form),
   )
 
-  return mapCategoryDtoToModel(result.data)
+  return mapCategoryDtoToModel(unwrapApiResult<CategoryDto>(result))
 }
 
 export async function deleteCategory(payload: DeleteCategoryPayload): Promise<boolean> {
   const result = await dataSource.post<ApiResult<boolean>, DeleteCategoryPayload>('/category/delete', payload)
 
-  return result.data
+  return unwrapApiResult<boolean>(result)
 }
 
 export async function updateCategoryStatus(payload: { id: number, status: Category['status'] }): Promise<Category> {
@@ -36,5 +38,5 @@ export async function updateCategoryStatus(payload: { id: number, status: Catego
     status: mapModelStatusToDto(payload.status),
   })
 
-  return mapCategoryDtoToModel(result.data)
+  return mapCategoryDtoToModel(unwrapApiResult<CategoryDto>(result))
 }
