@@ -60,6 +60,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh"
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run lint
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run test
 export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run build
+export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run check:architecture
 ```
 
 涉及登录、路由、列表、表单、详情页或主要用户流程时，还必须运行：

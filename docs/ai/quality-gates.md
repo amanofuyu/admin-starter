@@ -101,7 +101,6 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run verify
 - 不新增 GET、PUT、PATCH、DELETE 风格业务数据源方法。
 - 不新增角色、菜单权限、按钮权限或细粒度路由权限相关字段和裁剪逻辑。
 - `package.json` 不出现 `"latest"` 版本。
-- 影响架构边界、依赖或契约的变更是否同步更新 `docs/adr`。
 
 ## 最终自检
 
@@ -114,6 +113,7 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh" && pnpm run verify
 - 是否避免了无关重构、无关格式化和元数据噪音。
 - 是否没有擅自引入依赖、环境变量、接口字段或配置。
 - 是否没有违反页面、feature、shared 和 app 的分层边界。
+- 如果影响架构边界、依赖或契约，是否同步更新 `docs/adr`；该项是人工自检，不由 `check:architecture` 可靠判断。
 - 是否运行了相关验证命令，或说明了无法运行的原因。
 - 是否明确了剩余风险、未验证范围和建议后续动作。
 

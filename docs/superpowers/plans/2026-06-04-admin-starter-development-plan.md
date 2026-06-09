@@ -1,5 +1,7 @@
 # Admin Starter 分阶段开发计划
 
+> **历史记录：** 本文件记录 2026-06-04 的阶段性执行计划，保留用于追溯早期实现背景，不再作为当前规则来源。当前项目规则以 `AGENTS.md`、`docs/ai` 和 `docs/adr` 为准。
+
 > **给 agentic worker 的要求：** 执行本计划时必须按阶段推进。推荐使用
 > `superpowers:subagent-driven-development`，或使用 `superpowers:executing-plans`。
 > 每个任务使用 checkbox（`- [ ]`）跟踪。进入下一阶段前，必须完成当前阶段的自动验证和人工验收。

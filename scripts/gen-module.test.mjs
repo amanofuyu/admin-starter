@@ -38,11 +38,14 @@ test('生成普通 CRUD 模块骨架和注册提示', async () => {
   ])
 
   const dto = await read(rootDir, 'src/features/product-category/dto.ts')
+  const api = await read(rootDir, 'src/features/product-category/api.ts')
   const page = await read(rootDir, 'src/pages/product-category/list.vue')
   const mapperTest = await read(rootDir, 'src/features/product-category/mapper.test.ts')
   const mockTest = await read(rootDir, 'src/features/product-category/mock.test.ts')
 
   assert.match(dto, /export interface ProductCategoryDto/)
+  assert.match(api, /unwrapApiResult/)
+  assert.doesNotMatch(api, /result\.data/)
   assert.match(page, /商品分类/)
   assert.match(page, /getProductCategoryPage/)
   assert.match(mapperTest, /mapProductCategoryDtoToModel/)

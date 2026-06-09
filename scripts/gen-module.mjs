@@ -197,22 +197,24 @@ function apiTemplate({ moduleName, names }) {
 import type { Delete${names.pascal}Payload, ${names.pascal}DetailPayload, ${names.dto}, Update${names.pascal}StatusPayload } from './dto'
 import type { ${names.filter}, ${names.form}, ${names.model} } from './model'
 
+import { unwrapApiResult } from '@/shared/api/contract'
 import { dataSource } from '@/shared/api/request'
 import { map${names.pascal}DtoToModel, map${names.pascal}FormToSavePayload, map${names.pascal}StatusToDto } from './mapper'
 
 export async function get${names.pascal}Page(params: PageParams<${names.filter}>): Promise<PageResult<${names.model}>> {
   const result = await dataSource.post<ApiResult<PageResult<${names.dto}>>, PageParams<${names.filter}>>('/${moduleName}/page', params)
+  const data = unwrapApiResult<PageResult<${names.dto}>>(result)
 
   return {
-    list: result.data.list.map(map${names.pascal}DtoToModel),
-    total: result.data.total,
+    list: data.list.map(map${names.pascal}DtoToModel),
+    total: data.total,
   }
 }
 
 export async function get${names.pascal}Detail(payload: ${names.pascal}DetailPayload): Promise<${names.model}> {
   const result = await dataSource.post<ApiResult<${names.dto}>, ${names.pascal}DetailPayload>('/${moduleName}/detail', payload)
 
-  return map${names.pascal}DtoToModel(result.data)
+  return map${names.pascal}DtoToModel(unwrapApiResult<${names.dto}>(result))
 }
 
 export async function save${names.pascal}(form: ${names.form}): Promise<${names.model}> {
@@ -221,13 +223,13 @@ export async function save${names.pascal}(form: ${names.form}): Promise<${names.
     map${names.pascal}FormToSavePayload(form),
   )
 
-  return map${names.pascal}DtoToModel(result.data)
+  return map${names.pascal}DtoToModel(unwrapApiResult<${names.dto}>(result))
 }
 
 export async function delete${names.pascal}(payload: Delete${names.pascal}Payload): Promise<boolean> {
   const result = await dataSource.post<ApiResult<boolean>, Delete${names.pascal}Payload>('/${moduleName}/delete', payload)
 
-  return result.data
+  return unwrapApiResult<boolean>(result)
 }
 
 export async function update${names.pascal}Status(payload: { id: number, status: ${names.model}['status'] }): Promise<${names.model}> {
@@ -236,7 +238,7 @@ export async function update${names.pascal}Status(payload: { id: number, status:
     status: map${names.pascal}StatusToDto(payload.status),
   })
 
-  return map${names.pascal}DtoToModel(result.data)
+  return map${names.pascal}DtoToModel(unwrapApiResult<${names.dto}>(result))
 }
 `
 }
@@ -769,5 +771,5 @@ async function runCli() {
     console.log(`- ${reminder}`)
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   await runCli()
