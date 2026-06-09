@@ -28,6 +28,15 @@ export NVM_DIR="$HOME/.nvm" && . "$NVM_DIR/nvm.sh"
 - 不要迎合用户结论。发现错误假设、技术风险或更优方案时，直接说明依据。
 - 不要回滚、覆盖或删除用户已有改动，除非用户明确要求。
 
+## Git 提交规则
+
+- 提交信息使用中文，格式为 `type: 简短说明`。
+- 常用 type 包括 `feat`、`fix`、`docs`、`test`、`refactor`、`chore`。
+- 一个 commit 只包含一个逻辑变更，不混入无关格式化、构建产物、临时调试内容或未验证试验。
+- 暂存前先查看 `git status --short`，暂存后先查看 `git diff --cached`。
+- 不使用 `git add .` 盲目暂存；按文件或逻辑范围显式暂存。
+- 需要保存中间状态时可以使用 checkpoint commit，但提交信息必须说明用途。
+
 ## 分层边界
 
 - `src/app`：应用壳、Provider、Router、菜单、主题和品牌配置。
